@@ -8,7 +8,8 @@ RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 VERSION="1.0.0"
 TRABAJO="$RAIZ/build-appimage"
 APPDIR="$TRABAJO/AppDir"
-SALIDA="$RAIZ/VerificadorCopias-$VERSION-x86_64.AppImage"
+DIST_DIR="$RAIZ/dist"
+SALIDA="$DIST_DIR/VerificadorCopias-$VERSION-x86_64.AppImage"
 
 mkdir -p "$TRABAJO"
 
@@ -89,6 +90,7 @@ done
 "$TRABAJO/linuxdeploy" --appdir "$APPDIR"
 
 echo "==> 6/6 Generando AppImage"
+mkdir -p "$DIST_DIR"
 "$TRABAJO/appimagetool" "$APPDIR" "$SALIDA"
 chmod +x "$SALIDA"
 
