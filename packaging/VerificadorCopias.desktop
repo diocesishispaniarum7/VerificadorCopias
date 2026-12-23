@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Verificador de copias
+GenericName=Verificador de respaldos
+Comment=Comprueba que una copia de seguridad esté completa y sea válida
+Exec=VerificadorCopias
+Icon=verificadorcopias
+Terminal=false
+Categories=Utility;FileTools;
+Keywords=backup;copia;respaldo;verificar;usb;drive;onedrive;
+StartupNotify=true

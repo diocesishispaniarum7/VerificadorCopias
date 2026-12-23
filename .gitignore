@@ -1,0 +1,16 @@
+build/
+build-appimage/
+*.AppImage
+*.user
+CMakeLists.txt.user
+build-windows/
+dist/
+
+# CMake / Qt Creator
+CMakeUserPresets.json
+*.autosave
+.qtcreator/
+
+# Sistema
+.DS_Store
+Thumbs.db

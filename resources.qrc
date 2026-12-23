@@ -1,0 +1,15 @@
+<RCC>
+    <qresource prefix="/">
+        <file>qml/Main.qml</file>
+        <file>qml/Tarjeta.qml</file>
+        <file>qml/Boton.qml</file>
+        <file>qml/Chip.qml</file>
+        <file>qml/Campo.qml</file>
+        <file>qml/Enlace.qml</file>
+        <file>qml/AcercaDe.qml</file>
+    </qresource>
+    <qresource prefix="/iconos">
+        <file>packaging/icon.svg</file>
+        <file>packaging/icon.png</file>
+    </qresource>
+</RCC>

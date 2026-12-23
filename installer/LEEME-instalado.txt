@@ -1,0 +1,20 @@
+Verificador de Copias 1.0.0
+===========================
+
+Comprueba que una copia de seguridad esté completa y sea válida:
+detecta archivos que faltan, archivos extra, tamaños distintos, archivos
+de 0 bytes y (con «Verificar contenido») diferencias de contenido SHA-256.
+
+La verificación es de solo lectura: no borra, renombra ni modifica archivos.
+
+Accesos directos:
+  - Escritorio: Verificador de Copias
+  - Menú Inicio -> PRODUCTIVIDAD -> Verificador de Copias
+
+Para desinstalar: Configuración -> Aplicaciones -> Aplicaciones instaladas,
+ o ejecutar uninstall.exe en esta carpeta.
+
+Desarrollador: Juan Miguel Martin
+Contacto: diocesis.hispaniarum7@gmail.com
+
+Programa gratuito · Sin garantía · Uso bajo tu responsabilidad
