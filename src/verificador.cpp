@@ -9,6 +9,7 @@
 Verificador::Verificador(QObject *parent)
     : QObject(parent)
 {
+    m_estado = tr("Ready to verify");
     connect(&m_watcher, &QFutureWatcher<InformeComparacion>::finished,
             this, &Verificador::alTerminar);
 }
@@ -82,8 +83,8 @@ void Verificador::verificar()
 
     if (m_origen.trimmed().isEmpty() || m_destino.trimmed().isEmpty()) {
         m_informe = InformeComparacion{};
-        m_informe.error = QStringLiteral("Indica la carpeta de origen y la de destino.");
-        setEstado(QStringLiteral("Faltan carpetas"));
+        m_informe.error = tr("Specify the origin and target folders.");
+        setEstado(tr("Folders missing"));
         m_resultados.clear();
         emit informeChanged();
         return;
@@ -94,7 +95,7 @@ void Verificador::verificar()
     m_informe = InformeComparacion{};
     m_resultados.clear();
     setProgreso(0);
-    setEstado(QStringLiteral("Recorriendo carpetas…"));
+    setEstado(tr("Scanning folders…"));
     setOcupado(true);
     emit informeChanged();
 
@@ -117,7 +118,7 @@ void Verificador::cancelar()
     if (!m_watcher.isRunning())
         return;
     m_cancelado = true;
-    setEstado(QStringLiteral("Cancelando…"));
+    setEstado(tr("Cancelling…"));
 }
 
 void Verificador::limpiar()
@@ -130,7 +131,7 @@ void Verificador::limpiar()
     m_informe = InformeComparacion{};
     m_resultados.clear();
     setProgreso(0);
-    setEstado(QStringLiteral("Listo para verificar"));
+    setEstado(tr("Ready to verify"));
     emit informeChanged();
 }
 
@@ -143,22 +144,22 @@ void Verificador::alTerminar()
         m_informe = InformeComparacion{};
         m_resultados.clear();
         setProgreso(0);
-        setEstado(QStringLiteral("Listo para verificar"));
+        setEstado(tr("Ready to verify"));
         setOcupado(false);
         emit informeChanged();
         return;
     }
 
     if (m_informe.cancelado) {
-        setEstado(QStringLiteral("Verificación cancelada"));
+        setEstado(tr("Verification cancelled"));
         setProgreso(0);
     } else if (!m_informe.error.isEmpty()) {
-        setEstado(QStringLiteral("Error"));
+        setEstado(tr("Error"));
         setProgreso(0);
     } else {
         setEstado(m_informe.hayProblemas()
-                      ? QStringLiteral("Completado · hay incidencias")
-                      : QStringLiteral("Completado · todo correcto"));
+                      ? tr("Completed · issues found")
+                      : tr("Completed · all good"));
     }
 
     m_resultados.setItems(m_informe.items);
@@ -177,33 +178,33 @@ bool Verificador::exportarInforme(const QString &ruta)
         return false;
 
     QTextStream out(&archivo);
-    out << QStringLiteral("VERIFICACIÓN DE COPIAS\n");
+    out << tr("COPY VERIFICATION") << '\n';
     out << QStringLiteral("=====================\n\n");
-    out << QStringLiteral("Fecha:  ") << QDateTime::currentDateTime().toString(Qt::ISODate) << '\n';
-    out << QStringLiteral("Origen: ") << m_origen << '\n';
-    out << QStringLiteral("Destino:") << m_destino << '\n';
-    out << QStringLiteral("Modo de contenido: ")
-        << (m_verificarContenido ? QStringLiteral("SHA-256") : QStringLiteral("solo tamaño")) << '\n';
-    out << QStringLiteral("Archivos ocultos: ")
-        << (m_excluirOcultos ? QStringLiteral("excluidos") : QStringLiteral("incluidos")) << '\n';
+    out << tr("Date:    ") << QDateTime::currentDateTime().toString(Qt::ISODate) << '\n';
+    out << tr("Origin:  ") << m_origen << '\n';
+    out << tr("Target:  ") << m_destino << '\n';
+    out << tr("Content mode: ")
+        << (m_verificarContenido ? QStringLiteral("SHA-256") : tr("size only")) << '\n';
+    out << tr("Hidden files: ")
+        << (m_excluirOcultos ? tr("excluded") : tr("included")) << '\n';
 
     if (!m_informe.error.isEmpty())
         out << QStringLiteral("\nERROR: ") << m_informe.error << '\n';
     if (m_informe.cancelado)
-        out << QStringLiteral("\nVerificación cancelada por el usuario.\n");
+        out << tr("\nVerification cancelled by the user.\n");
 
-    out << QStringLiteral("\nRESUMEN\n");
-    out << QStringLiteral("  Archivos en origen:      ") << m_informe.totalOrigen << '\n';
-    out << QStringLiteral("  Archivos en destino:     ") << m_informe.totalDestino << '\n';
-    out << QStringLiteral("  Correctos:               ") << m_informe.correctos << '\n';
-    out << QStringLiteral("  Faltan en destino:       ") << m_informe.faltan << '\n';
-    out << QStringLiteral("  Solo en destino:         ") << m_informe.extras << '\n';
-    out << QStringLiteral("  Tamaño distinto:         ") << m_informe.tamanos << '\n';
-    out << QStringLiteral("  Archivos vacíos:         ") << m_informe.vacios << '\n';
-    out << QStringLiteral("  Contenido distinto:      ") << m_informe.contenidos << '\n';
-    out << QStringLiteral("  Error de lectura:        ") << m_informe.errores << '\n';
+    out << tr("\nSUMMARY\n");
+    out << tr("  Files in origin:         ") << m_informe.totalOrigen << '\n';
+    out << tr("  Files in target:         ") << m_informe.totalDestino << '\n';
+    out << tr("  OK:                      ") << m_informe.correctos << '\n';
+    out << tr("  Missing in target:       ") << m_informe.faltan << '\n';
+    out << tr("  Only in target:          ") << m_informe.extras << '\n';
+    out << tr("  Size mismatch:           ") << m_informe.tamanos << '\n';
+    out << tr("  Empty files:             ") << m_informe.vacios << '\n';
+    out << tr("  Content mismatch:        ") << m_informe.contenidos << '\n';
+    out << tr("  Read error:              ") << m_informe.errores << '\n';
 
-    out << QStringLiteral("\nDETALLE\n");
+    out << tr("\nDETAIL\n");
     out << QStringLiteral("-------\n");
     const QVector<ResultadoItem> items = m_resultados.items();
     for (const ResultadoItem &item : items) {
@@ -248,20 +249,20 @@ bool Verificador::exportarTipo(const QString &ruta, int tipo) const
         return false;
 
     QTextStream out(&archivo);
-    out << QStringLiteral("VERIFICACIÓN DE COPIAS\n");
+    out << tr("COPY VERIFICATION") << '\n';
     out << QStringLiteral("=====================\n\n");
-    out << QStringLiteral("Filtro:  ") << etiqueta << '\n';
-    out << QStringLiteral("Fecha:   ") << QDateTime::currentDateTime().toString(Qt::ISODate) << '\n';
-    out << QStringLiteral("Origen:  ") << m_origen << '\n';
-    out << QStringLiteral("Destino: ") << m_destino << '\n';
+    out << tr("Filter:  ") << etiqueta << '\n';
+    out << tr("Date:    ") << QDateTime::currentDateTime().toString(Qt::ISODate) << '\n';
+    out << tr("Origin:  ") << m_origen << '\n';
+    out << tr("Target:  ") << m_destino << '\n';
 
     int contador = 0;
     for (const ResultadoItem &item : m_informe.items)
         if (item.tipo == buscado)
             ++contador;
 
-    out << QStringLiteral("Elementos: ") << contador << "\n\n";
-    out << QStringLiteral("DETALLE\n");
+    out << tr("Items:   ") << contador << "\n\n";
+    out << tr("\nDETAIL\n");
     out << QStringLiteral("-------\n");
     for (const ResultadoItem &item : m_informe.items) {
         if (item.tipo != buscado)

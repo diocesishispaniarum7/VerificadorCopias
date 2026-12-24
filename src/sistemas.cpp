@@ -1,5 +1,6 @@
 #include "sistemas.h"
 
+#include <QCoreApplication>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -31,6 +32,17 @@ Sistemas &Sistemas::instancia()
 QString Sistemas::directorioHome() const
 {
     return QDir::homePath();
+}
+
+bool Sistemas::existeCarpeta(const QString &ruta) const
+{
+    const QString limpia = ruta.trimmed();
+    return !limpia.isEmpty() && QFileInfo(limpia).isDir();
+}
+
+QUrl Sistemas::rutaAUrl(const QString &ruta) const
+{
+    return QUrl::fromLocalFile(ruta.trimmed());
 }
 
 #ifndef Q_OS_WIN
@@ -99,7 +111,7 @@ void recogerExtraibles(const QJsonObject &nodo, QVariantList &resultado,
         texto += QStringLiteral(" · %1").arg(punto);
         puntosVistos.append(punto);
     } else {
-        texto += QStringLiteral(" · sin montar");
+        texto += QStringLiteral(" · ") + QCoreApplication::translate("Sistemas", "not mounted");
     }
 
     QVariantMap entrada;

@@ -7,6 +7,7 @@
         <file>qml/Campo.qml</file>
         <file>qml/Enlace.qml</file>
         <file>qml/AcercaDe.qml</file>
+        <file>qml/Settings.qml</file>
     </qresource>
     <qresource prefix="/iconos">
         <file>packaging/icon.svg</file>

@@ -1,4 +1,4 @@
-Verificador de Copias 1.0.0
+Verificador de Copias 2.0.0
 ===========================
 
 Comprueba que una copia de seguridad esté completa y sea válida:

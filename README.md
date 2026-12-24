@@ -11,15 +11,14 @@ Aplicación de escritorio para comprobar que una copia de seguridad está comple
 - Archivos con el mismo tamaño pero contenido distinto (opción SHA-256).
 - Errores de lectura.
 
-## Modos
+## Modo de uso (2.0)
 
-| Modo | Para qué sirve |
-|---|---|
-| **Carpeta → Carpeta** | Comparar dos carpetas locales. |
-| **PC → USB / Disco externo** | Detecta unidades extraíbles y compara contra una de ellas (o una carpeta elegida a mano). |
-| **PC → Google Drive / OneDrive** | Compara contra la carpeta local de sincronización. Conviene verificar cuando la sincronización haya terminado. |
+La interfaz tiene un único panel con dos selectores:
 
-Cada tarjeta funciona de forma independiente y permite guardar un informe `.txt`.
+1. **Fuente**: carpeta local del PC que quieres comprobar (campo con «…» para elegirla).
+2. **Destino**: eliges el tipo (`Carpeta`, `USB / Disco externo` o `Google Drive / OneDrive`) y después la carpeta concreta a comparar. En el caso de USB o disco externo se detectan y montan las unidades, y puedes seleccionar una subcarpeta dentro de ellas; en nube se compara contra la carpeta local sincronizada (conviene esperar a que termine de sincronizar).
+
+Se permite guardar un informe `.txt` con el resultado.
 
 ## Tecnologías
 
@@ -32,7 +31,7 @@ Cada tarjeta funciona de forma independiente y permite guardar un informe `.txt`
 
 - CMake 3.16 o superior
 - Compilador C++17
-- Qt 6 con módulos Core, Gui, Qml, Quick, QuickControls2 y Concurrent
+- Qt 6.3 o superior con módulos Core, Gui, Qml, Quick, QuickControls2 y Concurrent
 
 ## Compilar y ejecutar
 

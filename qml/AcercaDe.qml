@@ -42,7 +42,7 @@ Popup {
 
                 Text {
                     Layout.fillWidth: true
-                    text: "ACERCA DE"
+                    text: qsTr("ABOUT")
                     color: "#0f172a"
                     font.pixelSize: 19
                     font.bold: true
@@ -50,7 +50,7 @@ Popup {
                 }
                 Text {
                     Layout.fillWidth: true
-                    text: "Versión, tecnologías utilizadas y condiciones de uso."
+                    text: qsTr("Version, technologies used and terms of use.")
                     color: "#64748b"
                     font.pixelSize: 12
                     wrapMode: Text.WordWrap
@@ -127,7 +127,7 @@ Popup {
 
                                 Text {
                                     Layout.fillWidth: true
-                                    text: "VERIFICADOR DE COPIAS"
+                                    text: qsTr("COPY VERIFIER")
                                     color: "#1e3a5f"
                                     font.pixelSize: 19
                                     font.bold: true
@@ -135,7 +135,7 @@ Popup {
                                 }
                                 Text {
                                     Layout.fillWidth: true
-                                    text: "Versión %1 · © %2 %3"
+                                    text: qsTr("Version %1 · © %2 %3")
                                           .arg(AppInfo.version)
                                           .arg(about.currentYear)
                                           .arg(AppInfo.developer)
@@ -146,7 +146,7 @@ Popup {
                                 Text {
                                     Layout.fillWidth: true
                                     Layout.topMargin: 6
-                                    text: "Aplicación de escritorio para comprobar que una copia de seguridad esté completa y sea válida."
+                                    text: qsTr("Desktop application to check that a backup is complete and valid.")
                                     color: "#475569"
                                     font.pixelSize: 12
                                     wrapMode: Text.WordWrap
@@ -171,14 +171,14 @@ Popup {
 
                             Text {
                                 Layout.fillWidth: true
-                                text: "TECNOLOGÍA"
+                                text: qsTr("TECHNOLOGY")
                                 color: "#64748b"
                                 font.pixelSize: 11
                                 font.bold: true
                             }
                             Text {
                                 Layout.fillWidth: true
-                                text: "La interfaz se construye con QML sobre Qt Quick y la lógica con C++ y el framework Qt. La comparación opcional de contenido utiliza SHA-256."
+                                text: qsTr("The interface is built with QML on Qt Quick and the logic with C++ and the Qt framework. The optional content comparison uses SHA-256.")
                                 color: "#0f172a"
                                 font.pixelSize: 12
                                 wrapMode: Text.WordWrap
@@ -218,7 +218,7 @@ Popup {
                                 spacing: 8
 
                                 Enlace {
-                                    text: "Sitio de Qt"
+                                    text: qsTr("Qt website")
                                     url: "https://www.qt.io/"
                                 }
                                 Text {
@@ -227,14 +227,14 @@ Popup {
                                     font.pixelSize: 12
                                 }
                                 Enlace {
-                                    text: "Documentación de QML"
+                                    text: qsTr("QML documentation")
                                     url: "https://doc.qt.io/qt-6/qmlapplications.html"
                                 }
                             }
 
                             Text {
                                 Layout.fillWidth: true
-                                text: "Qt es una marca de The Qt Company Ltd. Este programa es independiente y no está afiliado a The Qt Company."
+                                text: qsTr("Qt is a trademark of The Qt Company Ltd. This program is independent and not affiliated with The Qt Company.")
                                 color: "#64748b"
                                 font.pixelSize: 10
                                 wrapMode: Text.WordWrap
@@ -258,7 +258,7 @@ Popup {
 
                             Text {
                                 Layout.fillWidth: true
-                                text: "DESARROLLADOR"
+                                text: qsTr("DEVELOPER")
                                 color: "#64748b"
                                 font.pixelSize: 11
                                 font.bold: true
@@ -276,7 +276,7 @@ Popup {
                                 spacing: 8
 
                                 Text {
-                                    text: "Contacto:"
+                                    text: qsTr("Contact:")
                                     color: "#64748b"
                                     font.pixelSize: 12
                                 }
@@ -315,14 +315,14 @@ Popup {
 
                                 Text {
                                     Layout.fillWidth: true
-                                    text: "PROGRAMA GRATUITO · SIN GARANTÍA"
+                                    text: qsTr("FREE SOFTWARE · NO WARRANTY")
                                     color: "#b45309"
                                     font.pixelSize: 12
                                     font.bold: true
                                 }
                                 Text {
                                     Layout.fillWidth: true
-                                    text: "El programa se ofrece tal cual, sin garantía de ningún tipo. El autor no se hace responsable de fallos, pérdidas de datos o daños derivados de su uso. La verificación es de solo lectura y el uso del programa es responsabilidad exclusiva del usuario."
+                                    text: qsTr("The program is provided as is, without warranty of any kind. The author is not liable for failures, data loss or damage resulting from its use. Verification is read-only and use of the program is the sole responsibility of the user.")
                                     color: "#475569"
                                     font.pixelSize: 12
                                     wrapMode: Text.WordWrap
@@ -339,7 +339,7 @@ Popup {
 
                     Text {
                         Layout.fillWidth: true
-                        text: "Sin configuración ni registro: no guarda datos personales ni modifica tus archivos."
+                        text: qsTr("No configuration or registration: it does not store personal data or modify your files.")
                         color: "#64748b"
                         font.pixelSize: 10
                         wrapMode: Text.WordWrap
@@ -366,14 +366,14 @@ Popup {
 
             Text {
                 Layout.fillWidth: true
-                text: "Programa gratuito · Sin garantía · Uso bajo tu responsabilidad"
+                text: qsTr("Free software · No warranty · Use at your own risk")
                 color: "#64748b"
                 font.pixelSize: 11
                 wrapMode: Text.WordWrap
             }
 
             Boton {
-                text: "CERRAR"
+                text: qsTr("CLOSE")
                 Layout.preferredWidth: 110
                 colorFondo: "#2563eb"
                 colorTexto: "#ffffff"

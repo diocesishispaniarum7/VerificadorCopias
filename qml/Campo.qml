@@ -21,7 +21,7 @@ RowLayout {
         rightPadding: 8
         selectByMouse: true
         color: "#0f172a"
-        placeholderText: "Ruta de la carpeta…"
+        placeholderText: qsTr("Folder path…")
         font.pixelSize: 12
         background: Rectangle {
             radius: 8

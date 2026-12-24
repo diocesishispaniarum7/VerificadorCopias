@@ -53,5 +53,5 @@ Rectangle {
     }
 
     ToolTip.visible: zona.containsMouse
-    ToolTip.text: "Ver solo estos archivos"
+    ToolTip.text: qsTr("View only these files")
 }

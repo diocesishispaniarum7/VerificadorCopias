@@ -8,7 +8,7 @@ import VerificadorCopias
 Rectangle {
     id: tarjeta
 
-    property string titulo: "Carpeta ↔ Carpeta"
+    property string titulo: qsTr("Folder ↔ Folder")
     property string descripcion: ""
     property string acento: "#2563eb"
     property string emoji: "📁"
@@ -17,10 +17,16 @@ Rectangle {
     property alias verificador: ver
     property var modeloDestinos: []
 
+    // Se recuerda la carpeta elegida para cada tipo de destino al cambiar de
+    // selector, sin mezclar una ruta local con la raíz de un USB o de la nube.
+    property string destinoManual: ""
+    property string destinoUsb: ""
+    property string destinoNube: ""
+    property bool cargandoModo: false
+
     Layout.fillWidth: true
     Layout.fillHeight: true
-    Layout.minimumWidth: 330
-    Layout.preferredHeight: 690
+    Layout.minimumHeight: 560
 
     radius: 16
     color: "#ffffff"
@@ -31,31 +37,31 @@ Rectangle {
 
     Dialogs.FolderDialog {
         id: dlgOrigen
-        title: "Carpeta de origen"
+        title: qsTr("Origin folder")
         onAccepted: ver.origen = aRuta(dlgOrigen.selectedFolder)
     }
 
     Dialogs.FolderDialog {
         id: dlgDestino
-        title: "Carpeta de destino"
+        title: qsTr("Target folder")
         onAccepted: ver.destino = aRuta(dlgDestino.selectedFolder)
     }
 
     Dialogs.FolderDialog {
         id: dlgCarpetaInforme
-        title: "Carpeta donde guardar el informe"
-        onAccepted: campoInforme.texto = aRuta(dlgCarpetaInforme.selectedFolder) + "/informe.txt"
+        title: qsTr("Folder to save the report")
+        onAccepted: campoInforme.texto = aRuta(dlgCarpetaInforme.selectedFolder) + "/report.txt"
     }
 
     Dialogs.FolderDialog {
         id: dlgCarpetaDetalle
-        title: "Carpeta donde guardar la lista"
-        onAccepted: campoDetalle.texto = aRuta(dlgCarpetaDetalle.selectedFolder) + "/detalle.txt"
+        title: qsTr("Folder to save the list")
+        onAccepted: campoDetalle.texto = aRuta(dlgCarpetaDetalle.selectedFolder) + "/detail.txt"
     }
 
     Dialog {
         id: dlgInforme
-        title: "Guardar informe de verificación"
+        title: qsTr("Save verification report")
         modal: true
         standardButtons: Dialog.Ok | Dialog.Cancel
         anchors.centerIn: parent
@@ -65,15 +71,15 @@ Rectangle {
             spacing: 8
             Text {
                 Layout.fillWidth: true
-                text: "Ruta del archivo .txt:"
+                text: qsTr("Path to the .txt file:")
                 font.pixelSize: 11
                 color: "#475569"
             }
             Campo {
                 id: campoInforme
                 Layout.fillWidth: true
-                texto: "informe.txt"
-                placeholder: esWindows ? "C:\\Users\\usuario\\informe.txt" : "/home/usuario/informe.txt"
+                texto: "report.txt"
+                placeholder: esWindows ? "C:\\Users\\user\\report.txt" : "/home/user/report.txt"
                 onElegir: dlgCarpetaInforme.open()
             }
         }
@@ -85,15 +91,15 @@ Rectangle {
             if (!destino.endsWith(".txt"))
                 destino += ".txt"
             aviso.texto = ver.exportarInforme(destino)
-                    ? "Informe guardado correctamente"
-                    : "No se pudo guardar el informe"
+                    ? qsTr("Report saved successfully")
+                    : qsTr("Could not save the report")
             aviso.visible = true
         }
     }
 
     Dialog {
         id: dlgExportarDetalle
-        title: "Guardar lista filtrada"
+        title: qsTr("Save filtered list")
         modal: true
         standardButtons: Dialog.Ok | Dialog.Cancel
         anchors.centerIn: parent
@@ -103,15 +109,15 @@ Rectangle {
             spacing: 8
             Text {
                 Layout.fillWidth: true
-                text: "Ruta del archivo .txt:"
+                text: qsTr("Path to the .txt file:")
                 font.pixelSize: 11
                 color: "#475569"
             }
             Campo {
                 id: campoDetalle
                 Layout.fillWidth: true
-                texto: "detalle.txt"
-                placeholder: esWindows ? "C:\\Users\\usuario\\detalle.txt" : "/home/usuario/detalle.txt"
+                texto: "detail.txt"
+                placeholder: esWindows ? "C:\\Users\\user\\detail.txt" : "/home/user/detail.txt"
                 onElegir: dlgCarpetaDetalle.open()
             }
         }
@@ -123,8 +129,8 @@ Rectangle {
             if (!destino.endsWith(".txt"))
                 destino += ".txt"
             aviso.texto = ver.exportarTipo(destino, ventanaDetalle.tipoFiltro)
-                    ? "Lista guardada correctamente"
-                    : "No se pudo guardar la lista"
+                    ? qsTr("List saved successfully")
+                    : qsTr("Could not save the list")
             aviso.visible = true
         }
     }
@@ -171,7 +177,7 @@ Rectangle {
                 }
 
                 Boton {
-                    text: "Guardar .txt"
+                    text: qsTr("Save .txt")
                     colorFondo: "#f1f5f9"
                     colorTexto: "#475569"
                     enabled: ventanaDetalle.elementos.length > 0
@@ -253,7 +259,7 @@ Rectangle {
                     Text {
                         anchors.centerIn: parent
                         visible: vistaDetalle.count === 0
-                        text: "No hay archivos en este grupo"
+                        text: qsTr("No files in this group")
                         color: "#94a3b8"
                         font.pixelSize: 11
                     }
@@ -272,16 +278,71 @@ Rectangle {
         return decodeURIComponent(s)
     }
 
+    function normalizarRuta(ruta) {
+        return String(ruta || "").replace(/\\/g, "/").replace(/[\\/]+$/, "")
+    }
+
+    function guardarDestino(ruta) {
+        if (cargandoModo)
+            return
+        if (tarjeta.modo === 1)
+            destinoManual = ruta
+        else if (tarjeta.modo === 2)
+            destinoUsb = ruta
+        else
+            destinoNube = ruta
+    }
+
+    // Cambia el tipo de destino y recupera la carpeta que se había elegido
+    // para ese tipo, o detecta la unidad/carpeta de nube si aún no hay ninguna.
+    function cambiarModo(nuevo) {
+        if (nuevo < 1 || nuevo > 3 || nuevo === tarjeta.modo)
+            return
+        var guardado = (nuevo === 1) ? destinoManual
+                     : (nuevo === 2 ? destinoUsb : destinoNube)
+        cargandoModo = true
+        tarjeta.modo = nuevo
+        comboTipoDestino.currentIndex = nuevo - 1
+        ver.destino = guardado
+        if (nuevo !== 1)
+            actualizarDestinos()
+        cargandoModo = false
+        guardarDestino(ver.destino)
+        sincronizarCombo()
+    }
+
+    // Marca en el selector la unidad que contiene la carpeta elegida, aunque
+    // esta sea una subcarpeta (por ejemplo /run/media/usb/Proyecto).
+    function sincronizarCombo() {
+        var destino = normalizarRuta(ver.destino)
+        for (var i = 0; i < modeloDestinos.length; ++i) {
+            var ruta = normalizarRuta(modeloDestinos[i].ruta)
+            if (ruta && (destino === ruta || destino.indexOf(ruta + "/") === 0)) {
+                comboDestino.currentIndex = i
+                return
+            }
+        }
+        comboDestino.currentIndex = -1
+    }
+
     function actualizarDestinos() {
         modeloDestinos = (tarjeta.modo === 2)
                 ? Sistemas.unidadesRemovibles()
                 : Sistemas.carpetasNube()
+        // Si el usuario ya eligió una carpeta concreta y sigue existiendo,
+        // no la sobrescribimos con la raíz de la unidad al refrescar o montar.
+        if (Sistemas.existeCarpeta(ver.destino)) {
+            sincronizarCombo()
+            return
+        }
         for (var i = 0; i < modeloDestinos.length; ++i) {
             if (modeloDestinos[i].ruta) {
                 ver.destino = modeloDestinos[i].ruta
-                break
+                sincronizarCombo()
+                return
             }
         }
+        comboDestino.currentIndex = -1
     }
 
     function seleccionarDestino(indice) {
@@ -290,6 +351,7 @@ Rectangle {
         var item = modeloDestinos[indice]
         if (item.ruta) {
             ver.destino = item.ruta
+            sincronizarCombo()
             return
         }
         if (item.dispositivo) {
@@ -297,18 +359,49 @@ Rectangle {
             if (punto) {
                 ver.destino = punto
                 actualizarDestinos()
-                aviso.texto = "Unidad montada en " + punto
+                aviso.texto = qsTr("Drive mounted. Choose the folder to check with «…».")
             } else {
-                aviso.texto = "No se pudo montar " + item.dispositivo
+                aviso.texto = qsTr("Could not mount ") + item.dispositivo
             }
             aviso.visible = true
+        }
+    }
+
+    // Abre el selector de carpetas empezando en la unidad/carpeta actual para
+    // poder elegir directamente una subcarpeta del USB sin volver a buscarla.
+    function abrirDestino() {
+        var inicial = ver.destino.trim()
+        if (!Sistemas.existeCarpeta(inicial)) {
+            var indice = comboDestino.currentIndex
+            if (indice >= 0 && indice < modeloDestinos.length)
+                inicial = String(modeloDestinos[indice].ruta || "")
+        }
+        if (!Sistemas.existeCarpeta(inicial))
+            inicial = Sistemas.directorioHome()
+        dlgDestino.currentFolder = Sistemas.rutaAUrl(inicial)
+        dlgDestino.open()
+    }
+
+    function abrirOrigen() {
+        var inicial = ver.origen.trim()
+        if (!Sistemas.existeCarpeta(inicial))
+            inicial = Sistemas.directorioHome()
+        dlgOrigen.currentFolder = Sistemas.rutaAUrl(inicial)
+        dlgOrigen.open()
+    }
+
+    Connections {
+        target: ver
+        function onDestinoChanged() {
+            guardarDestino(ver.destino)
+            sincronizarCombo()
         }
     }
 
     function abrirDetalle(tipo, nombre) {
         ventanaDetalle.tipoFiltro = tipo
         ventanaDetalle.elementos = ver.itemsDeTipo(tipo)
-        ventanaDetalle.title = "Detalle · " + nombre + " (" + ventanaDetalle.elementos.length + ")"
+        ventanaDetalle.title = qsTr("Detail · %1 (%2)").arg(nombre).arg(ventanaDetalle.elementos.length)
         ventanaDetalle.show()
         ventanaDetalle.raise()
         ventanaDetalle.requestActivate()
@@ -364,36 +457,54 @@ Rectangle {
         }
 
         Text {
-            text: "ORIGEN"
+            text: qsTr("1 · SOURCE")
             font.pixelSize: 10
             font.bold: true
             color: tarjeta.acento
         }
 
+        ComboBox {
+            id: comboFuente
+            Layout.fillWidth: true
+            implicitHeight: 36
+            font.pixelSize: 12
+            model: [qsTr("Local PC folder")]
+            currentIndex: 0
+        }
+
         Campo {
-            placeholder: esWindows ? "C:\\Users\\usuario\\Documentos…" : "/home/usuario/Documentos…"
+            placeholder: esWindows ? "C:\\Users\\user\\Documents…" : "/home/user/Documents…"
             texto: ver.origen
             onTextoChanged: ver.origen = texto
-            onElegir: dlgOrigen.open()
+            onElegir: abrirOrigen()
+        }
+
+        Rectangle {
+            Layout.fillWidth: true
+            Layout.preferredHeight: 1
+            color: "#e2e8f0"
         }
 
         Text {
-            text: tarjeta.modo === 1 ? "DESTINO" : (tarjeta.modo === 2 ? "DESTINO (UNIDAD DETECTADA)" : "DESTINO (CARPETA DE SINCRONIZACIÓN)")
+            Layout.fillWidth: true
+            text: qsTr("2 · DESTINATION (FOLDER, USB / EXTERNAL DRIVE, GOOGLE DRIVE / ONEDRIVE)")
             font.pixelSize: 10
             font.bold: true
             color: tarjeta.acento
+            wrapMode: Text.WordWrap
         }
 
-        // Destino: campo libre en el modo 1, lista de unidades/nube en los otros
-        Campo {
-            visible: tarjeta.modo === 1
+        ComboBox {
+            id: comboTipoDestino
             Layout.fillWidth: true
-            placeholder: esWindows ? "E:\\Respaldo…" : "/media/usb/Respaldo…"
-            texto: ver.destino
-            onTextoChanged: ver.destino = texto
-            onElegir: dlgDestino.open()
+            implicitHeight: 36
+            font.pixelSize: 12
+            model: [qsTr("Folder"), qsTr("USB / external drive"), qsTr("Google Drive / OneDrive")]
+            currentIndex: tarjeta.modo - 1
+            onActivated: tarjeta.cambiarModo(currentIndex + 1)
         }
 
+        // Unidades extraíbles / carpetas de nube detectadas (modos 2 y 3).
         RowLayout {
             visible: tarjeta.modo !== 1
             Layout.fillWidth: true
@@ -408,7 +519,10 @@ Rectangle {
                 textRole: "texto"
                 valueRole: "ruta"
                 onActivated: tarjeta.seleccionarDestino(comboDestino.currentIndex)
-                Component.onCompleted: actualizarDestinos()
+                Component.onCompleted: {
+                    if (tarjeta.modo !== 1)
+                        actualizarDestinos()
+                }
             }
 
             Boton {
@@ -418,26 +532,39 @@ Rectangle {
                 colorTexto: "#334155"
                 onClicked: actualizarDestinos()
                 ToolTip.visible: hovered
-                ToolTip.text: "Volver a detectar"
+                ToolTip.text: qsTr("Detect again (keeps the chosen folder)")
             }
+        }
 
-            Boton {
-                text: "…"
-                Layout.preferredWidth: 42
-                colorFondo: "#e2e8f0"
-                colorTexto: "#334155"
-                onClicked: dlgDestino.open()
-                ToolTip.visible: hovered
-                ToolTip.text: "Elegir carpeta manualmente"
-            }
+        Text {
+            visible: tarjeta.modo !== 1
+            Layout.fillWidth: true
+            text: qsTr("Folder to check (you can pick a subfolder of the drive)")
+            font.pixelSize: 9
+            color: "#64748b"
+            wrapMode: Text.WordWrap
+        }
+
+        // Ruta editable del destino en todos los modos: permite ver y elegir
+        // una carpeta concreta dentro del USB, no solo la raíz de la unidad.
+        Campo {
+            Layout.fillWidth: true
+            placeholder: tarjeta.modo === 1
+                    ? (esWindows ? "E:\\Backup…" : "/media/usb/Backup…")
+                    : (tarjeta.modo === 2
+                       ? (esWindows ? "E:\\USBFolder…" : "/run/media/usb/Folder…")
+                       : (esWindows ? "C:\\Users\\user\\OneDrive…" : "/home/user/OneDrive…"))
+            texto: ver.destino
+            onTextoChanged: ver.destino = texto
+            onElegir: abrirDestino()
         }
 
         Text {
             visible: tarjeta.modo !== 1 && comboDestino.count === 0
             Layout.fillWidth: true
             text: tarjeta.modo === 2
-                    ? "No se detectaron unidades extraíbles. Usa «…» para elegir la carpeta."
-                    : "No se detectaron carpetas de nube. Usa «…» para elegir la carpeta."
+                    ? qsTr("No removable drives were detected. Use «…» to choose the folder on the disk.")
+                    : qsTr("No cloud folders were detected. Use «…» to choose the folder.")
             font.pixelSize: 10
             color: "#ea580c"
             wrapMode: Text.WordWrap
@@ -446,7 +573,7 @@ Rectangle {
         Text {
             visible: tarjeta.modo === 3
             Layout.fillWidth: true
-            text: "Compara contra la carpeta local que sincroniza Google Drive u OneDrive. Espera a que termine de sincronizar antes de verificar."
+            text: qsTr("Compares against the local folder synced by Google Drive or OneDrive. Wait until syncing finishes before verifying.")
             font.pixelSize: 9
             color: "#94a3b8"
             wrapMode: Text.WordWrap
@@ -455,7 +582,7 @@ Rectangle {
         CheckBox {
             id: chkHash
             Layout.fillWidth: true
-            text: "Verificar contenido (SHA-256, más lento)"
+            text: qsTr("Verify content (SHA-256, slower)")
             checked: ver.verificarContenido
             onToggled: ver.verificarContenido = checked
             font.pixelSize: 11
@@ -467,8 +594,8 @@ Rectangle {
             id: chkOcultos
             visible: tarjeta.modo === 2
             Layout.fillWidth: true
-            text: esWindows ? "Excluir archivos ocultos del sistema"
-                            : "Excluir archivos ocultos (empiezan por «.»)"
+            text: esWindows ? qsTr("Exclude hidden system files")
+                            : qsTr("Exclude hidden files (starting with «.»)")
             checked: ver.excluirOcultos
             onToggled: ver.excluirOcultos = checked
             font.pixelSize: 11
@@ -482,19 +609,21 @@ Rectangle {
 
             Boton {
                 id: botonVerificar
-                Layout.fillWidth: true
-                text: ver.ocupado ? "Cancelar verificación" : "Verificar copia"
+                Layout.preferredWidth: 180
+                text: ver.ocupado ? qsTr("Cancel verification") : qsTr("Verify copy")
                 colorFondo: ver.ocupado ? "#64748b" : tarjeta.acento
                 enabled: ver.ocupado || (ver.origen.trim().length > 0 && ver.destino.trim().length > 0)
                 onClicked: ver.ocupado ? ver.cancelar() : ver.verificar()
             }
 
             Boton {
-                text: "Limpiar"
+                text: qsTr("Clear")
                 colorFondo: "#f1f5f9"
                 colorTexto: "#475569"
                 onClicked: ver.limpiar()
             }
+
+            Item { Layout.fillWidth: true }
         }
 
         // Progreso
@@ -532,12 +661,12 @@ Rectangle {
             rowSpacing: 6
             columnSpacing: 6
 
-            Chip { etiqueta: "Correctos"; numero: ver.correctos; acento: "#16a34a"; onPulsado: abrirDetalle(0, "Correctos") }
-            Chip { etiqueta: "Faltan"; numero: ver.faltan; acento: "#dc2626"; onPulsado: abrirDetalle(1, "Faltan en destino") }
-            Chip { etiqueta: "Solo destino"; numero: ver.extras; acento: "#ea580c"; onPulsado: abrirDetalle(2, "Solo en destino") }
-            Chip { etiqueta: "Tamaño"; numero: ver.tamanos; acento: "#dc2626"; onPulsado: abrirDetalle(3, "Tamaño distinto") }
-            Chip { etiqueta: "Vacíos"; numero: ver.vacios; acento: "#ea580c"; onPulsado: abrirDetalle(4, "Archivos vacíos") }
-            Chip { etiqueta: "Contenido"; numero: ver.contenidos; acento: "#dc2626"; onPulsado: abrirDetalle(5, "Contenido distinto") }
+            Chip { etiqueta: qsTr("OK"); numero: ver.correctos; acento: "#16a34a"; onPulsado: abrirDetalle(0, qsTr("OK")) }
+            Chip { etiqueta: qsTr("Missing"); numero: ver.faltan; acento: "#dc2626"; onPulsado: abrirDetalle(1, qsTr("Missing in target")) }
+            Chip { etiqueta: qsTr("Only target"); numero: ver.extras; acento: "#ea580c"; onPulsado: abrirDetalle(2, qsTr("Only in target")) }
+            Chip { etiqueta: qsTr("Size"); numero: ver.tamanos; acento: "#dc2626"; onPulsado: abrirDetalle(3, qsTr("Size mismatch")) }
+            Chip { etiqueta: qsTr("Empty"); numero: ver.vacios; acento: "#ea580c"; onPulsado: abrirDetalle(4, qsTr("Empty files")) }
+            Chip { etiqueta: qsTr("Content"); numero: ver.contenidos; acento: "#dc2626"; onPulsado: abrirDetalle(5, qsTr("Content mismatch")) }
         }
 
         // Lista de resultados
@@ -546,7 +675,7 @@ Rectangle {
             spacing: 6
 
             CheckBox {
-                text: "Solo incidencias"
+                text: qsTr("Issues only")
                 checked: ver.soloProblemas
                 onToggled: ver.soloProblemas = checked
                 font.pixelSize: 10
@@ -637,9 +766,9 @@ Rectangle {
                 Text {
                     anchors.centerIn: parent
                     visible: vista.count === 0
-                    text: ver.ocupado ? "Analizando archivos…"
+                    text: ver.ocupado ? qsTr("Analyzing files…")
                           : ver.ultimoError.length > 0 ? ver.ultimoError
-                          : "Pulsa «Verificar copia» para comenzar"
+                          : qsTr("Press «Verify copy» to start")
                     color: "#94a3b8"
                     font.pixelSize: 11
                     width: parent.width - 24
@@ -651,7 +780,7 @@ Rectangle {
 
         Boton {
             Layout.fillWidth: true
-            text: "Guardar informe (.txt)"
+            text: qsTr("Save report (.txt)")
             colorFondo: "#f1f5f9"
             colorTexto: "#475569"
             enabled: ver.resultados.total > 0

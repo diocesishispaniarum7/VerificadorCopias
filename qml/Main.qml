@@ -7,11 +7,11 @@ ApplicationWindow {
     id: ventana
 
     visible: true
-    width: 1320
-    height: 860
+    width: 1120
+    height: 820
     minimumWidth: 430
     minimumHeight: 580
-    title: "Verificador de copias"
+    title: qsTr("Copy Verifier")
     color: "#eef2f7"
 
     // La interfaz usa colores claros fijos. Se fija una paleta clara para que los
@@ -56,23 +56,29 @@ ApplicationWindow {
                 Layout.fillWidth: true
                 spacing: 1
                 Text {
-                    text: "Verificador de copias"
+                    text: qsTr("Copy Verifier")
                     color: "#f8fafc"
                     font.pixelSize: 16
                     font.bold: true
                 }
                 Text {
-                    text: "Comprueba que tu respaldo esté completo y sea válido"
+                    text: qsTr("Check that your backup is complete and valid")
                     color: "#94a3b8"
                     font.pixelSize: 10
                 }
             }
 
+            Text {
+                text: "v" + AppInfo.version
+                color: "#64748b"
+                font.pixelSize: 10
+            }
+
             Boton {
-                text: "Acerca de"
+                text: "⚙ " + qsTr("Settings")
                 colorFondo: "#1e293b"
                 colorTexto: "#cbd5e1"
-                onClicked: acerca.open()
+                onClicked: ajustes.open()
             }
         }
     }
@@ -84,66 +90,34 @@ ApplicationWindow {
 
         Text {
             Layout.fillWidth: true
-            text: "Elige el tipo de copia que quieres comprobar. Puedes usar las tres tarjetas a la vez."
+            text: qsTr("Choose the source and the target type, select the folders to compare and press «Verify copy».")
             color: "#475569"
             font.pixelSize: 12
+            wrapMode: Text.WordWrap
         }
 
-        GridLayout {
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            columns: ventana.width >= 1240 ? 3 : (ventana.width >= 820 ? 2 : 1)
-            columnSpacing: 14
-            rowSpacing: 14
-
-            Tarjeta {
-                modo: 1
-                titulo: "Carpeta → Carpeta"
-                descripcion: "Dos carpetas cualquiera del equipo (por ejemplo, original y copia en otro disco)."
-                emoji: "📁"
-                acento: "#2563eb"
-            }
-
-            Tarjeta {
-                modo: 2
-                titulo: "PC → USB / Disco externo"
-                descripcion: "Compara una carpeta local con una unidad extraíble detectada automáticamente."
-                emoji: "🔌"
-                acento: "#0891b2"
-            }
-
-            Tarjeta {
-                modo: 3
-                titulo: "PC → Google Drive / OneDrive"
-                descripcion: "Compara con la carpeta local de sincronización de tu servicio en la nube."
-                emoji: "☁️"
-                acento: "#7c3aed"
-            }
+        Tarjeta {
+            id: panel
+            titulo: qsTr("Verify copy")
+            descripcion: qsTr("Compare a folder on your PC with another folder, a USB / external drive or your synced cloud.")
+            emoji: "✓"
+            acento: "#2563eb"
+            modo: 1
         }
+    }
 
-        Rectangle {
-            Layout.fillWidth: true
-            Layout.preferredHeight: 30
-            radius: 8
-            color: "#ffffff"
-            border.color: "#dbe3ee"
-
-            RowLayout {
-                anchors.fill: parent
-                anchors.leftMargin: 12
-                anchors.rightMargin: 12
-                spacing: 16
-
-                Rectangle { Layout.preferredWidth: 8; Layout.preferredHeight: 8; radius: 4; color: "#16a34a" }
-                Text { text: "Correcto"; font.pixelSize: 10; color: "#475569" }
-                Rectangle { Layout.preferredWidth: 8; Layout.preferredHeight: 8; radius: 4; color: "#dc2626" }
-                Text { text: "Falta o distinto"; font.pixelSize: 10; color: "#475569" }
-                Rectangle { Layout.preferredWidth: 8; Layout.preferredHeight: 8; radius: 4; color: "#ea580c" }
-                Text { text: "Revisar"; font.pixelSize: 10; color: "#475569" }
-                Item { Layout.fillWidth: true }
-                Text { text: "v1.0.0"; font.pixelSize: 10; color: "#94a3b8" }
-            }
+    // Al cambiar el idioma se descarta el resultado actual: los mensajes de
+    // detalle ya generados conservan el idioma anterior y no se retraducen.
+    Connections {
+        target: Traduccion
+        function onIdiomaChanged() {
+            panel.verificador.limpiar()
         }
+    }
+
+    Settings {
+        id: ajustes
+        onAbrirAcercaDe: acerca.open()
     }
 
     AcercaDe { id: acerca }

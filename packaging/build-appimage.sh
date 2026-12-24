@@ -5,7 +5,8 @@
 set -euo pipefail
 
 RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-VERSION="1.0.0"
+VERSION="$(sed -n 's/^project(.* VERSION \([0-9][0-9.]*\).*/\1/p' "$RAIZ/CMakeLists.txt" | head -n1)"
+VERSION="${VERSION:-2.0.0}"
 TRABAJO="$RAIZ/build-appimage"
 APPDIR="$TRABAJO/AppDir"
 DIST_DIR="$RAIZ/dist"

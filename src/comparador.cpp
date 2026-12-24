@@ -1,5 +1,6 @@
 #include "comparador.h"
 
+#include <QCoreApplication>
 #include <QCryptographicHash>
 #include <QDir>
 #include <QDirIterator>
@@ -10,6 +11,9 @@ namespace {
 
 using MapaArchivos = QMap<QString, QFileInfo>;
 
+// Los mensajes de esta unidad se traducen con el contexto "Comparador". Se
+// llama a QCoreApplication::translate() con el texto literal en cada punto
+// para que lupdate pueda extraerlo (no admite literales tras una variable).
 QDir::Filters filtros(bool excluirOcultos)
 {
     QDir::Filters resultado = QDir::Files | QDir::NoDotAndDotDot | QDir::NoSymLinks;
@@ -101,18 +105,21 @@ InformeComparacion compararCarpetas(
     const QDir dirOrigen(origen);
     const QDir dirDestino(destino);
     if (!dirOrigen.exists()) {
-        informe.error = QStringLiteral("La carpeta de origen no existe o no es accesible:\n%1").arg(origen);
+        informe.error = QCoreApplication::translate("Comparador",
+                            "The origin folder does not exist or is not accessible:\n%1").arg(origen);
         return informe;
     }
     if (!dirDestino.exists()) {
-        informe.error = QStringLiteral("La carpeta de destino no existe. ¿Está conectada la unidad?\n%1").arg(destino);
+        informe.error = QCoreApplication::translate("Comparador",
+                            "The target folder does not exist. Is the drive connected?\n%1").arg(destino);
         return informe;
     }
 
     const int total = contarArchivos(origen, opciones.excluirOcultos)
                     + contarArchivos(destino, opciones.excluirOcultos);
     if (total == 0) {
-        informe.error = QStringLiteral("No se han encontrado archivos ni en el origen ni en el destino.");
+        informe.error = QCoreApplication::translate("Comparador",
+                            "No files were found in either the origin or the target.");
         return informe;
     }
 
@@ -122,13 +129,13 @@ InformeComparacion compararCarpetas(
     if (!escanear(origen, archivosOrigen, opciones.excluirOcultos, progreso, cancelado, 0, 40, total)) {
         informe.cancelado = cancelado && cancelado();
         if (!informe.cancelado)
-            informe.error = QStringLiteral("No se pudo recorrer la carpeta de origen.");
+            informe.error = QCoreApplication::translate("Comparador", "Could not scan the origin folder.");
         return informe;
     }
     if (!escanear(destino, archivosDestino, opciones.excluirOcultos, progreso, cancelado, 40, 40, total)) {
         informe.cancelado = cancelado && cancelado();
         if (!informe.cancelado)
-            informe.error = QStringLiteral("No se pudo recorrer la carpeta de destino.");
+            informe.error = QCoreApplication::translate("Comparador", "Could not scan the target folder.");
         return informe;
     }
 
@@ -152,7 +159,7 @@ InformeComparacion compararCarpetas(
         const auto destinoIt = archivosDestino.constFind(relativa);
         if (destinoIt == archivosDestino.cend()) {
             informe.items.append({TipoResultado::FaltaEnDestino, relativa,
-                                  QStringLiteral("Falta en la copia (%1)").arg(tamanoLegible(origenInfo.size()))});
+                                  QCoreApplication::translate("Comparador", "Missing in the copy (%1)").arg(tamanoLegible(origenInfo.size()))});
             ++informe.faltan;
             continue;
         }
@@ -161,25 +168,25 @@ InformeComparacion compararCarpetas(
 
         if (origenInfo.size() == 0 && destinoInfo.size() == 0) {
             informe.items.append({TipoResultado::ArchivoVacio, relativa,
-                                  QStringLiteral("0 bytes en origen y en destino")});
+                                  QCoreApplication::translate("Comparador", "0 bytes in origin and target")});
             ++informe.vacios;
             continue;
         }
         if (origenInfo.size() == 0) {
             informe.items.append({TipoResultado::ArchivoVacio, relativa,
-                                  QStringLiteral("0 bytes en el origen")});
+                                  QCoreApplication::translate("Comparador", "0 bytes in the origin")});
             ++informe.vacios;
             continue;
         }
         if (destinoInfo.size() == 0) {
             informe.items.append({TipoResultado::ArchivoVacio, relativa,
-                                  QStringLiteral("0 bytes en la copia (origen: %1)").arg(tamanoLegible(origenInfo.size()))});
+                                  QCoreApplication::translate("Comparador", "0 bytes in the copy (origin: %1)").arg(tamanoLegible(origenInfo.size()))});
             ++informe.vacios;
             continue;
         }
         if (origenInfo.size() != destinoInfo.size()) {
             informe.items.append({TipoResultado::TamanoDistinto, relativa,
-                                  QStringLiteral("Origen %1 · copia %2")
+                                  QCoreApplication::translate("Comparador", "Origin %1 · copy %2")
                                       .arg(tamanoLegible(origenInfo.size()), tamanoLegible(destinoInfo.size()))});
             ++informe.tamanos;
             continue;
@@ -193,22 +200,22 @@ InformeComparacion compararCarpetas(
 
             if (!hashOrigenOk || !hashDestinoOk) {
                 informe.items.append({TipoResultado::ErrorLectura, relativa,
-                                      QStringLiteral("No se pudo leer uno de los dos archivos")});
+                                      QCoreApplication::translate("Comparador", "One of the two files could not be read")});
                 ++informe.errores;
                 continue;
             }
             if (h1 != h2) {
                 informe.items.append({TipoResultado::ContenidoDistinto, relativa,
-                                      QStringLiteral("Mismo tamaño (%1) pero contenido distinto")
+                                      QCoreApplication::translate("Comparador", "Same size (%1) but different content")
                                           .arg(tamanoLegible(origenInfo.size()))});
                 ++informe.contenidos;
                 continue;
             }
             informe.items.append({TipoResultado::Correcto, relativa,
-                                  QStringLiteral("Contenido idéntico (%1)").arg(tamanoLegible(origenInfo.size()))});
+                                  QCoreApplication::translate("Comparador", "Identical content (%1)").arg(tamanoLegible(origenInfo.size()))});
         } else {
             informe.items.append({TipoResultado::Correcto, relativa,
-                                  QStringLiteral("Mismo tamaño (%1)").arg(tamanoLegible(origenInfo.size()))});
+                                  QCoreApplication::translate("Comparador", "Same size (%1)").arg(tamanoLegible(origenInfo.size()))});
         }
         ++informe.correctos;
     }
@@ -220,7 +227,7 @@ InformeComparacion compararCarpetas(
         }
         if (!archivosOrigen.contains(it.key())) {
             informe.items.append({TipoResultado::ExtraEnDestino, it.key(),
-                                  QStringLiteral("No está en el origen (%1)").arg(tamanoLegible(it.value().size()))});
+                                  QCoreApplication::translate("Comparador", "Not in the origin (%1)").arg(tamanoLegible(it.value().size()))});
             ++informe.extras;
         }
     }

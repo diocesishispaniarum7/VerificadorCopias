@@ -25,7 +25,7 @@ public:
     QString version() const
     {
         const QString valor = QCoreApplication::applicationVersion();
-        return valor.isEmpty() ? QStringLiteral("1.0.0") : valor;
+        return valor.isEmpty() ? QStringLiteral("2.0.0") : valor;
     }
 
     QString qtVersion() const

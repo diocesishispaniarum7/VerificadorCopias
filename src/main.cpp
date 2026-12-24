@@ -10,6 +10,7 @@
 #include "comparador.h"
 #include "resultadosmodelo.h"
 #include "sistemas.h"
+#include "traduccion.h"
 #include "verificador.h"
 
 namespace {
@@ -18,7 +19,7 @@ int ejecutarCli(const QStringList &args)
 {
     const int indice = args.indexOf(QStringLiteral("--verificar"));
     if (indice < 0 || indice + 2 >= args.size()) {
-        QTextStream(stderr) << "Uso: VerificadorCopias --verificar ORIGEN DESTINO [--hash] [--excluir-ocultos]\n";
+        QTextStream(stderr) << "Usage: VerificadorCopias --verificar ORIGIN DESTINATION [--hash] [--excluir-ocultos]\n";
         return 2;
     }
 
@@ -36,17 +37,17 @@ int ejecutarCli(const QStringList &args)
         return 2;
     }
 
-    salida << "Origen:  " << origen << '\n'
-           << "Destino: " << destino << '\n'
-           << "Archivos: " << informe.totalOrigen << " (origen) / "
-           << informe.totalDestino << " (destino)\n"
-           << "Correctos: " << informe.correctos
-           << " | Faltan: " << informe.faltan
-           << " | Solo en destino: " << informe.extras
-           << " | Tamaño: " << informe.tamanos
-           << " | Vacíos: " << informe.vacios
-           << " | Contenido: " << informe.contenidos
-           << " | Errores: " << informe.errores << '\n';
+    salida << "Origin:  " << origen << '\n'
+           << "Target:  " << destino << '\n'
+           << "Files: " << informe.totalOrigen << " (origin) / "
+           << informe.totalDestino << " (target)\n"
+           << "OK: " << informe.correctos
+           << " | Missing: " << informe.faltan
+           << " | Only in target: " << informe.extras
+           << " | Size: " << informe.tamanos
+           << " | Empty: " << informe.vacios
+           << " | Content: " << informe.contenidos
+           << " | Errors: " << informe.errores << '\n';
 
     for (const ResultadoItem &item : informe.items) {
         if (item.tipo == TipoResultado::Correcto)
@@ -72,13 +73,13 @@ int main(int argc, char *argv[])
 
     if (modoCli) {
         QCoreApplication app(argc, argv);
-        app.setApplicationName(QStringLiteral("Verificador de copias"));
+        app.setApplicationName(QStringLiteral("Copy Verifier"));
         return ejecutarCli(app.arguments());
     }
 
     QGuiApplication app(argc, argv);
     app.setOrganizationName(QStringLiteral("VerificadorCopias"));
-    app.setApplicationName(QStringLiteral("Verificador de copias"));
+    app.setApplicationName(QStringLiteral("Copy Verifier"));
 #ifdef VERIFICADOR_VERSION
     app.setApplicationVersion(QStringLiteral(VERIFICADOR_VERSION));
 #else
@@ -98,8 +99,14 @@ int main(int argc, char *argv[])
                                  &Sistemas::instancia());
     qmlRegisterSingletonInstance("VerificadorCopias", 1, 0, "AppInfo",
                                  &AppInfo::instancia());
+    qmlRegisterSingletonInstance("VerificadorCopias", 1, 0, "Traduccion",
+                                 &Traduccion::instancia());
 
     QQmlApplicationEngine engine;
+    // El idioma guardado se aplica antes de cargar la interfaz para que los
+    // textos se muestren ya en el idioma elegido.
+    Traduccion::instancia().setMotor(&engine);
+    Traduccion::instancia().cargarIdiomaGuardado();
     QObject::connect(&engine, &QQmlEngine::warnings, &app,
                      [](const QList<QQmlError> &errores) {
                          for (const QQmlError &error : errores)
@@ -107,7 +114,7 @@ int main(int argc, char *argv[])
                      });
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed,
                      &app, [](const QUrl &url) {
-                         QTextStream(stderr) << "No se pudo crear la ventana principal: "
+                         QTextStream(stderr) << "Could not create the main window: "
                                              << url.toString() << '\n';
                          QCoreApplication::exit(-1);
                      }, Qt::QueuedConnection);

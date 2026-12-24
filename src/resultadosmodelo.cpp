@@ -107,19 +107,19 @@ QString ResultadosModelo::texto(TipoResultado tipo)
 {
     switch (tipo) {
     case TipoResultado::Correcto:
-        return QStringLiteral("Correcto");
+        return tr("OK");
     case TipoResultado::FaltaEnDestino:
-        return QStringLiteral("Falta en destino");
+        return tr("Missing in target");
     case TipoResultado::ExtraEnDestino:
-        return QStringLiteral("Solo en destino");
+        return tr("Only in target");
     case TipoResultado::TamanoDistinto:
-        return QStringLiteral("Tamaño distinto");
+        return tr("Size mismatch");
     case TipoResultado::ArchivoVacio:
-        return QStringLiteral("Archivo vacío");
+        return tr("Empty file");
     case TipoResultado::ContenidoDistinto:
-        return QStringLiteral("Contenido distinto");
+        return tr("Content mismatch");
     case TipoResultado::ErrorLectura:
-        return QStringLiteral("No se pudo leer");
+        return tr("Unreadable");
     }
     return {};
 }

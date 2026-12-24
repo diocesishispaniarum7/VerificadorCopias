@@ -5,7 +5,7 @@
  * acceso directo en el escritorio y otro en Inicio -> PRODUCTIVIDAD.
  *
  * Compilar desde la raíz del proyecto:
- *   makensis -DAPP_VERSION=1.0.0 installer/verificadorcopias.nsi
+ *   makensis -DAPP_VERSION=2.0.0 installer/verificadorcopias.nsi
  *
  * No usa plugins de NSIS, de modo que puede compilarse tanto en Windows como
  * en Linux (makensis de Fedora). Admite instalación silenciosa con /S y
@@ -19,7 +19,7 @@
 ; ---------------------------------------------------------------------------
 
 !ifndef APP_VERSION
-  !define APP_VERSION "1.0.0"
+  !define APP_VERSION "2.0.0"
 !endif
 
 ; NSIS resuelve las rutas relativas a la carpeta del script.

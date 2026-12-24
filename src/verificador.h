@@ -104,7 +104,7 @@ private:
     bool m_excluirOcultos = false;
     bool m_ocupado = false;
     int m_progreso = 0;
-    QString m_estado = QStringLiteral("Listo para verificar");
+    QString m_estado;
 
     ResultadosModelo m_resultados;
     InformeComparacion m_informe;
