@@ -83,7 +83,7 @@ int main(int argc, char *argv[])
 #ifdef VERIFICADOR_VERSION
     app.setApplicationVersion(QStringLiteral(VERIFICADOR_VERSION));
 #else
-    app.setApplicationVersion(QStringLiteral("1.0.0"));
+    app.setApplicationVersion(QStringLiteral("2.0.0"));
 #endif
     app.setWindowIcon(QIcon(QStringLiteral(":/iconos/packaging/icon.svg")));
 

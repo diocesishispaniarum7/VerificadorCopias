@@ -12,6 +12,8 @@ Verificador::Verificador(QObject *parent)
     m_estado = tr("Ready to verify");
     connect(&m_watcher, &QFutureWatcher<InformeComparacion>::finished,
             this, &Verificador::alTerminar);
+    connect(this, &Verificador::progresoCambiado,
+            this, &Verificador::setProgreso, Qt::QueuedConnection);
 }
 
 void Verificador::setOrigen(const QString &value)
